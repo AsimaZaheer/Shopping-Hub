@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Page | ShopHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        * {
+            transition: all 0.3s ease;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Navigation Bar -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="index.html" class="bg-blue-600 text-white px-3 py-1 rounded-lg font-bold text-xl">
+                        <i class="fas fa-shopping-bag mr-2"></i>ShopHub
+                    </a>
+                </div>
+
+                <!-- Search Bar - Hidden on mobile -->
+                <div class="hidden md:flex flex-1 max-w-2xl mx-4 lg:mx-8">
+                    <div class="relative w-full">
+                        <input type="text" 
+                               placeholder="Search for products, brands and more..."
+                               class="w-full pl-4 pr-12 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button class="absolute right-2 top-2 text-gray-500 hover:text-blue-600">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Navigation -->
+                <div class="flex items-center space-x-4 lg:space-x-6">
+                    <!-- Login/Register -->
+                    <div class="flex items-center space-x-1 sm:space-x-2">
+                        <i class="fas fa-user text-gray-600 text-sm sm:text-base"></i>
+                        <a href="login.html" class="hidden sm:inline text-sm cursor-pointer hover:text-blue-600">Login/Register</a>
+                    </div>
+
+                    <!-- Cart -->
+                    <div class="relative cursor-pointer">
+                        <a href="cart.html">
+                            <i class="fas fa-shopping-cart text-gray-600 text-lg sm:text-xl"></i>
+                            <span id="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full text-xs w-5 h-5 flex items-center justify-center">0</span>
+                        </a>
+                    </div>
+
+                    <!-- Mobile menu button -->
+                    <button class="md:hidden text-gray-600 focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Search - Visible only on mobile -->
+            <div class="md:hidden pb-3 px-2">
+                <div class="relative">
+                    <input type="text" 
+                           placeholder="Search for products..."
+                           class="w-full pl-4 pr-10 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                    <button class="absolute right-2 top-2 text-gray-500 hover:text-blue-600">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Breadcrumb Navigation -->
+    <div class="bg-gray-100 py-2 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center space-x-2 text-sm">
+                <a href="index.html" class="text-blue-600 hover:text-blue-800">Home</a>
+                <span class="text-gray-500">/</span>
+                <a href="products.html" class="text-blue-600 hover:text-blue-800">Products</a>
+                <span class="text-gray-500">/</span>
+                <span id="breadcrumbProductName" class="text-gray-600">Loading...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loadingState" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex justify-center items-center">
+        <div class="text-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500 mx-auto mb-4"></div>
+            <p class="text-gray-600">Loading product details...</p>
+        </div>
+    </div>
+
+    <!-- Product Section -->
+    <section id="productSection" class="py-8 md:py-12 hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Product Images -->
+                <div class="grid grid-cols-1 gap-4">
+                    <!-- Main Product Image -->
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden relative group">
+                        <img id="mainProductImage" src="" alt="" 
+                             class="w-full h-96 object-contain p-4 cursor-zoom-in hover:opacity-90 transition">
+                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+                            <button class="bg-white bg-opacity-80 p-2 rounded-full shadow-lg">
+                                <i class="fas fa-search-plus text-gray-700"></i>
+                            </button>
+                        </div>
+                        <div id="discountBadge" class="absolute top-2 right-2 bg-red-600 text-white text-xs px-2 py-1 rounded hidden">
+                            -20%
+                        </div>
+                    </div>
+                    
+                    <!-- Thumbnail Gallery -->
+                    <div id="thumbnailGallery" class="grid grid-cols-4 gap-2"></div>
+                </div>
+
+                <!-- Product Details -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h1 id="productTitle" class="text-2xl md:text-3xl font-bold text-gray-900 mb-2">Product Name</h1>
+                    <div class="flex items-center mb-4">
+                        <div id="productRating" class="flex text-yellow-400 mr-2">
+                            <!-- Stars will be inserted here by JavaScript -->
+                        </div>
+                        <span id="reviewCount" class="text-gray-600 text-sm">(0 reviews)</span>
+                        <span id="stockStatus" class="ml-4 text-green-600 text-sm flex items-center">
+                            <i class="fas fa-check-circle mr-1"></i> Loading...
+                        </span>
+                    </div>
+
+                    <div class="mb-6">
+                        <div class="flex items-center">
+                            <span id="currentPrice" class="text-2xl font-bold text-gray-900">$0.00</span>
+                            <span id="originalPrice" class="ml-2 text-lg text-gray-500 line-through hidden">$0.00</span>
+                            <span id="discountAmount" class="ml-2 bg-red-100 text-red-600 px-2 py-1 rounded text-xs hidden">Save $0.00</span>
+                        </div>
+                        <div class="text-sm text-gray-500 mt-1">Price includes VAT. Free shipping</div>
+                    </div>
+
+                    <!-- Variants Section -->
+                    <div id="variantsSection" class="mb-6 hidden">
+                        <!-- Variants will be inserted here by JavaScript -->
+                    </div>
+
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold mb-2">Quantity</h3>
+                        <div class="flex items-center">
+                            <button id="decreaseQty" class="bg-gray-200 text-gray-600 px-3 py-1 rounded-l focus:outline-none hover:bg-gray-300">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                            <input type="number" id="quantity" value="1" min="1" max="10" 
+                                   class="w-16 text-center border-t border-b border-gray-300 py-1 focus:outline-none">
+                            <button id="increaseQty" class="bg-gray-200 text-gray-600 px-3 py-1 rounded-r focus:outline-none hover:bg-gray-300">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                            <span id="stockQuantity" class="ml-4 text-sm text-gray-500 hidden">Only 5 left!</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <button id="addToCartBtn" class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition flex items-center justify-center">
+                            <i class="fas fa-shopping-cart mr-2"></i> Add to Cart
+                        </button>
+                        <button id="addToWishlistBtn" class="w-full bg-gray-100 text-gray-800 py-3 rounded-lg font-semibold hover:bg-gray-200 transition flex items-center justify-center mt-2">
+                            <i class="far fa-heart mr-2"></i> Add to Wishlist
+                        </button>
+                    </div>
+
+                    <div class="border-t border-gray-200 pt-4">
+                        <h3 class="text-lg font-semibold mb-2">Product Details</h3>
+                        <p id="productDescription" class="text-gray-700 mb-4">
+                            Loading product description...
+                        </p>
+                        <ul id="productFeatures" class="text-gray-700 space-y-2">
+                            <!-- Features will be inserted here by JavaScript -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Tabs Section -->
+    <section id="tabsSection" class="py-8 bg-white hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="border-b border-gray-200">
+                <nav class="flex -mb-px space-x-8">
+                    <button id="descriptionTab" class="tab-button py-4 px-1 border-b-2 font-medium text-sm border-blue-500 text-blue-600">
+                        Description
+                    </button>
+                    <button id="specsTab" class="tab-button py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                        Specifications
+                    </button>
+                    <button id="reviewsTab" class="tab-button py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                        Reviews (<span id="reviewsTabCount">0</span>)
+                    </button>
+                    <button id="shippingTab" class="tab-button py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                        Shipping & Returns
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="py-6">
+                <!-- Description Tab Content -->
+                <div id="descriptionContent" class="tab-content">
+                    <!-- Content will be inserted here by JavaScript -->
+                </div>
+
+                <!-- Specifications Tab Content -->
+                <div id="specsContent" class="tab-content hidden">
+                    <!-- Content will be inserted here by JavaScript -->
+                </div>
+
+                <!-- Reviews Tab Content -->
+                <div id="reviewsContent" class="tab-content hidden">
+                    <!-- Content will be inserted here by JavaScript -->
+                </div>
+
+                <!-- Shipping Tab Content -->
+                <div id="shippingContent" class="tab-content hidden">
+                    <!-- Content will be inserted here by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Related Products Section -->
+    <section id="relatedProductsSection" class="py-8 bg-gray-50 hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mb-6">You May Also Like</h2>
+            <div id="relatedProductsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- Related products will be inserted here by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white pt-12 pb-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Customer Service -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Customer Service</h3>
+                    <ul class="space-y-2 text-sm text-gray-300">
+                        <li><a href="#" class="hover:text-blue-400 transition">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">FAQ</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">Live Chat</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">Return Policy</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">Shipping Info</a></li>
+                    </ul>
+                </div>
+
+                <!-- Shopping with us -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Shopping with us</h3>
+                    <ul class="space-y-2 text-sm text-gray-300">
+                        <li><a href="#" class="hover:text-blue-400 transition">Making payments</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">Delivery options</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">Buyer protection</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">New user guide</a></li>
+                    </ul>
+                </div>
+
+                <!-- Collaborate with us -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Collaborate with us</h3>
+                    <ul class="space-y-2 text-sm text-gray-300">
+                        <li><a href="#" class="hover:text-blue-400 transition">Partnerships</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">Affiliate program</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">Influencer program</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">Sell on ShopHub</a></li>
+                    </ul>
+                </div>
+
+                <!-- Pay with -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Pay with</h3>
+                    <div class="flex flex-wrap gap-3 mb-4">
+                        <i class="fab fa-cc-visa text-2xl hover:text-blue-400 transition"></i>
+                        <i class="fab fa-cc-mastercard text-2xl hover:text-blue-400 transition"></i>
+                        <i class="fab fa-cc-paypal text-2xl hover:text-blue-400 transition"></i>
+                        <i class="fab fa-cc-apple-pay text-2xl hover:text-blue-400 transition"></i>
+                        <i class="fab fa-google-pay text-2xl hover:text-blue-400 transition"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-4 mt-6">Download App</h3>
+                    <div class="flex space-x-3">
+                        <a href="#" class="bg-gray-800 hover:bg-gray-700 px-3 py-2 rounded flex items-center">
+                            <i class="fab fa-apple mr-2"></i>
+                            <span class="text-xs">App Store</span>
+                        </a>
+                        <a href="#" class="bg-gray-800 hover:bg-gray-700 px-3 py-2 rounded flex items-center">
+                            <i class="fab fa-google-play mr-2"></i>
+                            <span class="text-xs">Play Store</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Second row of footer -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 mt-8 pt-8 border-t border-gray-700">
+                <!-- Stay connected -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Stay connected</h3>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-xl hover:text-blue-400 transition"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-xl hover:text-blue-400 transition"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-xl hover:text-blue-400 transition"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-xl hover:text-blue-400 transition"><i class="fab fa-youtube"></i></a>
+                        <a href="#" class="text-xl hover:text-blue-400 transition"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+
+                <!-- Help -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Help</h3>
+                    <ul class="space-y-2 text-sm text-gray-300">
+                        <li><a href="#" class="hover:text-blue-400 transition">Help Center</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">Transaction Services</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">Take our feedback survey</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">Report abuse</a></li>
+                    </ul>
+                </div>
+
+                <!-- Multi-Language Sites -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">ShopHub Multi-Language Sites</h3>
+                    <ul class="space-y-2 text-sm text-gray-300">
+                        <li><a href="#" class="hover:text-blue-400 transition">Russian</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">Portuguese</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">Spanish</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">French</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">German</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">Italian</a></li>
+                    </ul>
+                </div>
+
+                <!-- Legal Links -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Legal</h3>
+                    <ul class="space-y-2 text-sm text-gray-300">
+                        <li><a href="privecy.html" class="hover:text-blue-400 transition">Privacy Policy</a></li>
+                        <li><a href="terms.html" class="hover:text-blue-400 transition">Terms &amp; Conditions</a></li>
+                        <li><a href="cookie.html" class="hover:text-blue-400 transition">Cookie Policy</a></li>
+                    </ul>
+                </div>
+
+                <!-- Browse by Category -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Browse by Category</h3>
+                    <ul class="space-y-2 text-sm text-gray-300">
+                        <li><a href="#" class="hover:text-blue-400 transition">All Categories</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">Electronics</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">Fashion</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">Home & Garden</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">Sports & Entertainment</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">Automobiles</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Bottom footer -->
+            <div class="border-t border-gray-700 mt-8 pt-6 text-center">
+                <div class="flex justify-center mb-4">
+                    <div class="bg-blue-600 text-white px-3 py-1 rounded-lg font-bold text-xl">
+                        <i class="fas fa-shopping-bag mr-2"></i>ShopHub
+                    </div>
+                </div>
+                <p class="text-sm text-gray-400">
+                    © 2025 ShopHub. All rights reserved. 
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Product data structure
+        let currentProduct = {};
+        let cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+        
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Update cart count
+            updateCartCount();
+            
+            // Get product ID from URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            const productId = urlParams.get('id');
+            
+            if (productId) {
+                // Fetch product data
+                await fetchProductData(productId);
+                
+                // Show product sections
+                showProductSections();
+            } else {
+                showErrorState();
+            }
+            
+            // Add event listeners
+            initializeEventListeners();
+        });
+        
+        // Fetch product data from API
+        async function fetchProductData(productId) {
+            try {
+                // In a real app, you would fetch from your API:
+                // const response = await fetch(`/api/products/${productId}`);
+                // const data = await response.json();
+                
+                // For demo purposes, we'll use mock data
+                const mockProducts = {
+                    '1': getHeadphonesData(),
+                    '2': getEarbudsData(),
+                    '3': getSpeakerData()
+                };
+                
+                const data = mockProducts[productId] || mockProducts['1'];
+                
+                // Process the data
+                processProductData(data);
+                
+            } catch (error) {
+                console.error('Error fetching product data:', error);
+                showErrorState();
+            }
+        }
+        
+        // Process product data and render the page
+        function processProductData(data) {
+            currentProduct = data;
+            
+            // Update breadcrumb
+            document.getElementById('breadcrumbProductName').textContent = data.name;
+            
+            // Update main product info
+            document.getElementById('productTitle').textContent = data.name;
+            document.getElementById('productDescription').textContent = data.description;
+            
+            // Update price
+            document.getElementById('currentPrice').textContent = `$${data.price.toFixed(2)}`;
+            
+            if (data.originalPrice) {
+                document.getElementById('originalPrice').classList.remove('hidden');
+                document.getElementById('originalPrice').textContent = `$${data.originalPrice.toFixed(2)}`;
+                
+                const discountAmount = data.originalPrice - data.price;
+                document.getElementById('discountAmount').classList.remove('hidden');
+                document.getElementById('discountAmount').textContent = `Save $${discountAmount.toFixed(2)}`;
+                
+                const discountPercent = Math.round((discountAmount / data.originalPrice) * 100);
+                document.getElementById('discountBadge').classList.remove('hidden');
+                document.getElementById('discountBadge').textContent = `-${discountPercent}%`;
+            }
+            
+            // Update stock status
+            if (data.stock > 0) {
+                document.getElementById('stockStatus').innerHTML = `<i class="fas fa-check-circle mr-1"></i> In Stock`;
+                document.getElementById('stockQuantity').classList.remove('hidden');
+                document.getElementById('stockQuantity').textContent = data.stock < 10 ? `Only ${data.stock} left!` : '';
+            } else {
+                document.getElementById('stockStatus').innerHTML = `<i class="fas fa-times-circle mr-1"></i> Out of Stock`;
+                document.getElementById('stockStatus').classList.remove('text-green-600');
+                document.getElementById('stockStatus').classList.add('text-red-600');
+                document.getElementById('addToCartBtn').disabled = true;
+                document.getElementById('addToCartBtn').classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                document.getElementById('addToCartBtn').classList.add('bg-gray-400', 'cursor-not-allowed');
+            }
+            
+            // Update images
+            updateProductImages(data.images, data.name);
+            
+            // Update variants
+            if (data.variants && data.variants.length > 0) {
+                document.getElementById('variantsSection').classList.remove('hidden');
+                updateProductVariants(data.variants);
+            }
+            
+            // Update features
+            updateProductFeatures(data.features);
+            
+            // Update rating
+            updateProductRating(data.rating, data.reviewCount);
+            
+            // Update tabs content
+            updateTabContent('description', data.descriptionContent);
+            updateTabContent('specs', data.specifications);
+            updateTabContent('reviews', data.reviews);
+            updateTabContent('shipping', data.shippingInfo);
+            
+            // Update related products
+            if (data.relatedProducts && data.relatedProducts.length > 0) {
+                updateRelatedProducts(data.relatedProducts);
+            }
+        }
+        
+        // Update product images
+        function updateProductImages(images, altText) {
+            const mainImage = document.getElementById('mainProductImage');
+            const thumbnailGallery = document.getElementById('thumbnailGallery');
+            
+            if (images && images.length > 0) {
+                mainImage.src = images[0];
+                mainImage.alt = altText;
+                
+                thumbnailGallery.innerHTML = images.map((img, index) => `
+                    <div class="border border-gray-200 rounded-md overflow-hidden cursor-pointer hover:border-blue-500 ${index === 0 ? 'border-blue-500' : ''}" 
+                         onclick="changeMainImage('${img}', '${altText}')">
+                        <img src="${img}" alt="${altText}" class="w-full h-20 object-contain">
+                    </div>
+                `).join('');
+            }
+        }
+        
+        // Change main image when thumbnail is clicked
+        function changeMainImage(src, alt) {
+            const mainImage = document.getElementById('mainProductImage');
+            mainImage.src = src;
+            mainImage.alt = alt;
+            
+            // Update active thumbnail
+            const thumbnails = document.querySelectorAll('#thumbnailGallery > div');
+            thumbnails.forEach(thumb => {
+                const img = thumb.querySelector('img');
+                if (img.src === src) {
+                    thumb.classList.add('border-blue-500');
+                } else {
+                    thumb.classList.remove('border-blue-500');
+                }
+            });
+        }
+        
+        // Update product variants
+        function updateProductVariants(variants) {
+            const variantsSection = document.getElementById('variantsSection');
+            
+            variantsSection.innerHTML = variants.map(variant => `
+                <div class="mb-4">
+                    <h3 class="text-lg font-semibold mb-2">${variant.name}</h3>
+                    <div class="flex flex-wrap gap-2">
+                        ${variant.values.map((value, i) => `
+                            <button class="variant-value px-3 py-1 border rounded-full text-sm ${i === 0 ? 'bg-blue-100 border-blue-500 text-blue-700' : 'bg-white border-gray-300 text-gray-700 hover:border-gray-400'}"
+                                    data-variant="${variant.name}"
+                                    data-value="${value}">
+                                ${variant.name === 'Color' ? `<span class="inline-block w-4 h-4 rounded-full mr-1 ${getColorClass(value)}"></span>` : ''}
+                                ${value}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Helper function for color classes
+        function getColorClass(color) {
+            const colors = {
+                'Black': 'bg-black',
+                'White': 'bg-white border border-gray-300',
+                'Silver': 'bg-gray-300',
+                'Blue': 'bg-blue-600',
+                'Red': 'bg-red-600',
+                'Green': 'bg-green-600',
+                'Gold': 'bg-yellow-400'
+            };
+            return colors[color] || 'bg-gray-200';
+        }
+        
+        // Update product features
+        function updateProductFeatures(features) {
+            const featuresList = document.getElementById('productFeatures');
+            
+            if (features && features.length > 0) {
+                featuresList.innerHTML = features.map(feature => `
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                        <span>${feature}</span>
+                    </li>
+                `).join('');
+            } else {
+                featuresList.innerHTML = '<li>No features listed</li>';
+            }
+        }
+        
+        // Update product rating
+        function updateProductRating(rating, reviewCount) {
+            const ratingContainer = document.getElementById('productRating');
+            const reviewCountElement = document.getElementById('reviewCount');
+            const reviewsTabCount = document.getElementById('reviewsTabCount');
+            
+            // Update review count
+            reviewCountElement.textContent = `(${reviewCount} reviews)`;
+            reviewsTabCount.textContent = reviewCount;
+            
+            // Clear existing stars
+            ratingContainer.innerHTML = '';
+            
+            // Add full stars
+            const fullStars = Math.floor(rating);
+            for (let i = 0; i < fullStars; i++) {
+                ratingContainer.innerHTML += '<i class="fas fa-star"></i>';
+            }
+            
+            // Add half star if needed
+            if (rating % 1 >= 0.5) {
+                ratingContainer.innerHTML += '<i class="fas fa-star-half-alt"></i>';
+            }
+            
+            // Add empty stars
+            const emptyStars = 5 - Math.ceil(rating);
+            for (let i = 0; i < emptyStars; i++) {
+                ratingContainer.innerHTML += '<i class="far fa-star"></i>';
+            }
+        }
+        
+        // Update tab content
+        function updateTabContent(tab, content) {
+            const tabContent = document.getElementById(`${tab}Content`);
+            
+            if (!content) {
+                tabContent.innerHTML = '<p class="text-gray-500">No information available</p>';
+                return;
+            }
+            
+            switch(tab) {
+                case 'description':
+                    tabContent.innerHTML = content.map(section => `
+                        <h3 class="text-lg font-semibold mb-4">${section.title}</h3>
+                        <p class="text-gray-700 mb-4">${section.text}</p>
+                    `).join('');
+                    break;
+                    
+                case 'specs':
+                    tabContent.innerHTML = `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            ${Object.entries(content).map(([category, specs]) => `
+                                <div>
+                                    <h4 class="font-medium text-gray-900 mb-2">${category}</h4>
+                                    <ul class="text-gray-700 space-y-2">
+                                        ${Object.entries(specs).map(([key, value]) => `
+                                            <li><span class="font-medium">${key}:</span> ${value}</li>
+                                        `).join('')}
+                                    </ul>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    break;
+                    
+                case 'reviews':
+                    if (content.length > 0) {
+                        tabContent.innerHTML = `
+                            <div class="flex items-center mb-6">
+                                <div class="mr-4">
+                                    <span class="text-4xl font-bold">${currentProduct.rating}</span>
+                                    <span class="text-gray-500">/5</span>
+                                </div>
+                                <div>
+                                    <div class="flex items-center mb-1">
+                                        ${Array(5).fill().map((_, i) => `
+                                            <i class="${i < Math.floor(currentProduct.rating) ? 'fas' : i < Math.ceil(currentProduct.rating) ? 'fas fa-star-half-alt' : 'far'} fa-star text-yellow-400 mr-1"></i>
+                                        `).join('')}
+                                        <span class="text-sm text-gray-600 ml-2">${currentProduct.reviewCount} reviews</span>
+                                    </div>
+                                    <div class="text-sm text-gray-600">${Math.round((currentProduct.positiveReviews / currentProduct.reviewCount) * 100)}% of customers recommend this product</div>
+                                </div>
+                            </div>
+                            <div class="space-y-6">
+                                ${content.map(review => `
+                                    <div class="border-b border-gray-200 pb-6">
+                                        <div class="flex items-center mb-2">
+                                            <div class="flex text-yellow-400 mr-2">
+                                                ${Array(5).fill().map((_, i) => `
+                                                    <i class="${i < review.rating ? 'fas' : 'far'} fa-star"></i>
+                                                `).join('')}
+                                            </div>
+                                            <span class="font-medium">${review.title}</span>
+                                        </div>
+                                        <p class="text-gray-700 mb-2">${review.text}</p>
+                                        <div class="text-sm text-gray-500">By ${review.author} on ${review.date}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div class="pt-8">
+                                <h4 class="font-medium text-lg mb-4">Write a Review</h4>
+                                <form id="reviewForm">
+                                    <div class="mb-4">
+                                        <label class="block text-gray-700 mb-2">Rating</label>
+                                        <div class="flex space-x-1" id="ratingStars">
+                                            ${Array(5).fill().map((_, i) => `
+                                                <i class="far fa-star text-2xl text-gray-400 hover:text-yellow-400 cursor-pointer" data-rating="${i + 1}"></i>
+                                            `).join('')}
+                                        </div>
+                                        <input type="hidden" id="selectedRating" name="rating" value="0">
+                                    </div>
+                                    <div class="mb-4">
+                                        <label for="reviewTitle" class="block text-gray-700 mb-2">Title</label>
+                                        <input type="text" id="reviewTitle" name="title" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label for="reviewText" class="block text-gray-700 mb-2">Review</label>
+                                        <textarea id="reviewText" name="text" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required></textarea>
+                                    </div>
+                                    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition">Submit Review</button>
+                                </form>
+                            </div>
+                        `;
+                    } else {
+                        tabContent.innerHTML = `
+                            <div class="text-center py-8">
+                                <p class="text-gray-500 mb-4">No reviews yet.</p>
+                                <button class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition" onclick="document.getElementById('reviewsTab').click()">
+                                    Be the first to review
+                                </button>
+                            </div>
+                        `;
+                    }
+                    break;
+                    
+                case 'shipping':
+                    tabContent.innerHTML = `
+                        <div class="space-y-4">
+                            ${content.map(item => `
+                                <div>
+                                    <h4 class="font-medium text-gray-900 mb-2">${item.title}</h4>
+                                    <p class="text-gray-700">${item.text}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    break;
+            }
+        }
+        
+        // Update related products
+        function updateRelatedProducts(relatedProducts) {
+            const relatedProductsGrid = document.getElementById('relatedProductsGrid');
+            
+            relatedProductsGrid.innerHTML = relatedProducts.map(product => `
+                <div class="bg-white rounded-lg shadow-sm p-4 hover:shadow-md transition-all duration-300 hover:-translate-y-1">
+                    <a href="product.html?id=${product.id}">
+                        <div class="bg-gray-100 h-48 rounded-lg mb-3 flex items-center justify-center overflow-hidden">
+                            <img src="${product.image}" alt="${product.name}" class="w-full h-full object-contain">
+                        </div>
+                        <h3 class="font-semibold text-sm sm:text-base mb-1 line-clamp-2">${product.name}</h3>
+                        <div class="flex items-center mb-2">
+                            <span class="text-red-600 font-bold text-base sm:text-lg">$${product.price.toFixed(2)}</span>
+                            ${product.originalPrice ? `
+                                <span class="text-gray-500 line-through ml-2 text-xs sm:text-sm">$${product.originalPrice.toFixed(2)}</span>
+                            ` : ''}
+                        </div>
+                    </a>
+                    <button class="w-full bg-blue-600 text-white py-1 sm:py-2 rounded hover:bg-blue-700 transition text-sm sm:text-base add-to-cart-btn"
+                            data-product-id="${product.id}">
+                        Add to Cart
+                    </button>
+                </div>
+            `).join('');
+        }
+        
+        // Show product sections after loading
+        function showProductSections() {
+            document.getElementById('loadingState').classList.add('hidden');
+            
+            const sections = [
+                'productSection',
+                'tabsSection',
+                'relatedProductsSection'
+            ];
+            
+            sections.forEach(sectionId => {
+                const section = document.getElementById(sectionId);
+                section.classList.remove('hidden');
+                section.classList.add('fade-in');
+            });
+        }
+        
+        // Show error state
+        function showErrorState() {
+            document.getElementById('loadingState').innerHTML = `
+                <div class="text-center py-12">
+                    <i class="fas fa-exclamation-triangle text-red-500 text-4xl mb-4"></i>
+                    <h2 class="text-xl font-bold text-gray-800 mb-2">Product Not Found</h2>
+                    <p class="text-gray-600 mb-4">We couldn't find the product you're looking for.</p>
+                    <a href="products.html" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition">
+                        Browse Products
+                    </a>
+                </div>
+            `;
+        }
+        
+        // Initialize event listeners
+        function initializeEventListeners() {
+            // Tab switching
+            document.getElementById('descriptionTab').addEventListener('click', () => switchTab('description'));
+            document.getElementById('specsTab').addEventListener('click', () => switchTab('specs'));
+            document.getElementById('reviewsTab').addEventListener('click', () => switchTab('reviews'));
+            document.getElementById('shippingTab').addEventListener('click', () => switchTab('shipping'));
+            
+            // Quantity controls
+            document.getElementById('increaseQty').addEventListener('click', increaseQuantity);
+            document.getElementById('decreaseQty').addEventListener('click', decreaseQuantity);
+            
+            // Add to cart
+            document.getElementById('addToCartBtn').addEventListener('click', addToCart);
+            
+            // Add to wishlist
+            document.getElementById('addToWishlistBtn').addEventListener('click', addToWishlist);
+            
+            // Image zoom
+            document.getElementById('mainProductImage').addEventListener('click', zoomImage);
+            
+            // Variant selection
+            document.querySelectorAll('.variant-value').forEach(button => {
+                button.addEventListener('click', selectVariant);
+            });
+            
+            // Rating stars
+            document.querySelectorAll('#ratingStars .fa-star').forEach(star => {
+                star.addEventListener('click', setRating);
+            });
+            
+            // Review form submission
+            document.getElementById('reviewForm')?.addEventListener('submit', submitReview);
+            
+            // Related products add to cart
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('add-to-cart-btn') || e.target.closest('.add-to-cart-btn')) {
+                    const button = e.target.classList.contains('add-to-cart-btn') ? e.target : e.target.closest('.add-to-cart-btn');
+                    const productId = button.dataset.productId;
+                    addRelatedToCart(productId);
+                }
+            });
+        }
+        
+        // Switch tabs
+        function switchTab(activeTab) {
+            // Reset all tabs
+            ['description', 'specs', 'reviews', 'shipping'].forEach(tab => {
+                document.getElementById(`${tab}Tab`).classList.remove('border-blue-500', 'text-blue-600');
+                document.getElementById(`${tab}Tab`).classList.add('border-transparent', 'text-gray-500');
+                document.getElementById(`${tab}Content`).classList.add('hidden');
+            });
+            
+            // Activate selected tab
+            document.getElementById(`${activeTab}Tab`).classList.remove('border-transparent', 'text-gray-500');
+            document.getElementById(`${activeTab}Tab`).classList.add('border-blue-500', 'text-blue-600');
+            document.getElementById(`${activeTab}Content`).classList.remove('hidden');
+        }
+        
+        // Quantity controls
+        function increaseQuantity() {
+            const quantityInput = document.getElementById('quantity');
+            let quantity = parseInt(quantityInput.value);
+            const max = parseInt(quantityInput.max) || 10;
+            
+            if (quantity < max) {
+                quantityInput.value = quantity + 1;
+            }
+        }
+        
+        function decreaseQuantity() {
+            const quantityInput = document.getElementById('quantity');
+            let quantity = parseInt(quantityInput.value);
+            
+            if (quantity > 1) {
+                quantityInput.value = quantity - 1;
+            }
+        }
+        
+        // Add to cart
+        function addToCart() {
+            const quantity = parseInt(document.getElementById('quantity').value);
+            const selectedVariants = getSelectedVariants();
+            
+            // Create cart item
+            const cartItem = {
+                id: currentProduct.id,
+                name: currentProduct.name,
+                price: currentProduct.price,
+                image: currentProduct.images[0],
+                quantity: quantity,
+                variants: selectedVariants
+            };
+            
+            // Add to cart
+            addItemToCart(cartItem);
+            
+            // Show success message
+            const button = document.getElementById('addToCartBtn');
+            const originalText = button.innerHTML;
+            
+            button.innerHTML = '<i class="fas fa-check mr-2"></i> Added to Cart';
+            button.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+            button.classList.add('bg-green-600', 'hover:bg-green-700');
+            
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.classList.remove('bg-green-600', 'hover:bg-green-700');
+                button.classList.add('bg-blue-600', 'hover:bg-blue-700');
+            }, 2000);
+        }
+        
+        // Add related product to cart
+        function addRelatedToCart(productId) {
+            // In a real app, you would fetch the product details
+            // For demo, we'll just add with default quantity 1
+            
+            const mockProducts = {
+                '1': {
+                    id: '1',
+                    name: 'Premium Wireless Headphones',
+                    price: 179.99,
+                    image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80'
+                },
+                '2': {
+                    id: '2',
+                    name: 'True Wireless Earbuds',
+                    price: 89.99,
+                    image: 'https://images.unsplash.com/photo-1593784991095-a205069470b6?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80'
+                },
+                '3': {
+                    id: '3',
+                    name: 'Portable Bluetooth Speaker',
+                    price: 59.99,
+                    image: 'https://images.unsplash.com/photo-1545127398-5aae47194b22?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80'
+                }
+            };
+            
+            const product = mockProducts[productId];
+            
+            if (product) {
+                const cartItem = {
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    image: product.image,
+                    quantity: 1,
+                    variants: []
+                };
+                
+                addItemToCart(cartItem);
+                
+                // Show success message on the button
+                const buttons = document.querySelectorAll(`.add-to-cart-btn[data-product-id="${productId}"]`);
+                buttons.forEach(button => {
+                    const originalText = button.innerHTML;
+                    
+                    button.innerHTML = '<i class="fas fa-check mr-2"></i> Added';
+                    button.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                    button.classList.add('bg-green-600', 'hover:bg-green-700');
+                    
+                    setTimeout(() => {
+                        button.innerHTML = originalText;
+                        button.classList.remove('bg-green-600', 'hover:bg-green-700');
+                        button.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                    }, 2000);
+                });
+            }
+        }
+        
+        // Add item to cart
+        function addItemToCart(item) {
+            // Check if item already exists in cart
+            const existingItemIndex = cartItems.findIndex(cartItem => 
+                cartItem.id === item.id && 
+                JSON.stringify(cartItem.variants) === JSON.stringify(item.variants)
+            );
+            
+            if (existingItemIndex !== -1) {
+                // Update quantity if item exists
+                cartItems[existingItemIndex].quantity += item.quantity;
+            } else {
+                // Add new item to cart
+                cartItems.push(item);
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('cartItems', JSON.stringify(cartItems));
+            
+            // Update cart count
+            updateCartCount();
+        }
+        
+        // Update cart count
+        function updateCartCount() {
+            const count = cartItems.reduce((total, item) => total + item.quantity, 0);
+            document.getElementById('cartCount').textContent = count;
+        }
+        
+        // Add to wishlist
+        function addToWishlist() {
+            const button = document.getElementById('addToWishlistBtn');
+            const originalText = button.innerHTML;
+            
+            button.innerHTML = '<i class="fas fa-check mr-2"></i> Added to Wishlist';
+            button.classList.remove('bg-gray-100', 'hover:bg-gray-200');
+            button.classList.add('bg-green-100', 'hover:bg-green-200', 'text-green-800');
+            
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.classList.remove('bg-green-100', 'hover:bg-green-200', 'text-green-800');
+                button.classList.add('bg-gray-100', 'hover:bg-gray-200');
+            }, 2000);
+        }
+        
+        // Zoom image
+        function zoomImage() {
+            const img = this;
+            const zoomedImage = document.createElement('div');
+            zoomedImage.className = 'fixed inset-0 bg-black bg-opacity-90 z-50 flex items-center justify-center p-4';
+            zoomedImage.innerHTML = `
+                <div class="relative max-w-4xl w-full h-full">
+                    <img src="${img.src}" alt="${img.alt}" class="w-full h-full object-contain">
+                    <button class="absolute top-4 right-4 text-white text-2xl hover:text-gray-300">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(zoomedImage);
+            
+            zoomedImage.querySelector('button').addEventListener('click', function() {
+                zoomedImage.remove();
+            });
+        }
+        
+        // Select variant
+        function selectVariant() {
+            const variantName = this.dataset.variant;
+            const variantValue = this.dataset.value;
+            
+            // Remove active class from all buttons in this variant group
+            document.querySelectorAll(`.variant-value[data-variant="${variantName}"]`).forEach(btn => {
+                btn.classList.remove('bg-blue-100', 'border-blue-500', 'text-blue-700');
+                btn.classList.add('bg-white', 'border-gray-300', 'text-gray-700');
+            });
+            
+            // Add active class to selected button
+            this.classList.remove('bg-white', 'border-gray-300', 'text-gray-700');
+            this.classList.add('bg-blue-100', 'border-blue-500', 'text-blue-700');
+        }
+        
+        // Get selected variants
+        function getSelectedVariants() {
+            const variants = [];
+            
+            document.querySelectorAll('.variant-value.bg-blue-100').forEach(button => {
+                variants.push({
+                    name: button.dataset.variant,
+                    value: button.dataset.value
+                });
+            });
+            
+            return variants;
+        }
+        
+        // Set rating
+        function setRating() {
+            const rating = parseInt(this.dataset.rating);
+            const stars = document.querySelectorAll('#ratingStars .fa-star');
+            const selectedRating = document.getElementById('selectedRating');
+            
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.remove('far');
+                    star.classList.add('fas', 'text-yellow-400');
+                } else {
+                    star.classList.remove('fas', 'text-yellow-400');
+                    star.classList.add('far');
+                }
+            });
+            
+            selectedRating.value = rating;
+        }
+        
+        // Submit review
+        function submitReview(e) {
+            e.preventDefault();
+            
+            const form = e.target;
+            const rating = parseInt(form.rating.value);
+            const title = form.title.value;
+            const text = form.text.value;
+            
+            if (rating === 0) {
+                alert('Please select a rating');
+                return;
+            }
+            
+            // In a real app, you would send this to your backend
+            console.log('Review submitted:', { rating, title, text });
+            
+            // Show success message
+            alert('Thank you for your review!');
+            form.reset();
+            
+            // Reset stars
+            document.querySelectorAll('#ratingStars .fa-star').forEach(star => {
+                star.classList.remove('fas', 'text-yellow-400');
+                star.classList.add('far');
+            });
+            document.getElementById('selectedRating').value = 0;
+        }
+        
+        // Mock data functions
+        function getHeadphonesData() {
+            return {
+                id: '1',
+                name: 'Premium Wireless Headphones',
+                description: 'Experience premium sound quality with our wireless headphones. Featuring active noise cancellation, 30-hour battery life, and ultra-comfortable ear cushions. Perfect for music lovers and professionals alike.',
+                price: 179.99,
+                originalPrice: 224.99,
+                stock: 5,
+                rating: 4.5,
+                reviewCount: 142,
+                positiveReviews: 130,
+                images: [
+                    'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80',
+                    'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80',
+                    'https://images.unsplash.com/photo-1572569511254-d8f925fe2cbb?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80'
+                ],
+                variants: [
+                    {
+                        name: 'Color',
+                        values: ['Black', 'Silver', 'Blue']
+                    }
+                ],
+                features: [
+                    'Active Noise Cancellation',
+                    '30-hour battery life with quick charge',
+                    'Bluetooth 5.0 with 30ft range',
+                    'Built-in microphone for calls',
+                    'Foldable design with carrying case'
+                ],
+                descriptionContent: [
+                    {
+                        title: 'Premium Sound Experience',
+                        text: 'Our premium wireless headphones deliver exceptional sound quality with deep bass, crisp highs, and clear mids. The advanced audio drivers provide a rich, immersive listening experience whether you\'re enjoying music, movies, or calls.'
+                    },
+                    {
+                        title: 'Active Noise Cancellation',
+                        text: 'The active noise cancellation technology effectively blocks out ambient noise, allowing you to focus on your audio without distractions. Perfect for travel, office environments, or anywhere you need to concentrate.'
+                    },
+                    {
+                        title: 'All-Day Comfort',
+                        text: 'Designed for extended wear, the headphones feature ultra-soft ear cushions and an adjustable headband for a comfortable fit. The lightweight design ensures you can wear them for hours without fatigue.'
+                    }
+                ],
+                specifications: {
+                    general: {
+                        Model: 'WH-1000XM4',
+                        Color: 'Black, Silver, Blue',
+                        Weight: '254g',
+                        Material: 'Plastic, Metal, Leather',
+                        Warranty: '2 years'
+                    },
+                    technical: {
+                        'Battery Life': 'Up to 30 hours',
+                        'Charging Time': '3 hours',
+                        'Bluetooth Version': '5.0',
+                        'Wireless Range': '30ft (10m)',
+                        'Driver Size': '40mm'
+                    }
+                },
+                reviews: [
+                    {
+                        rating: 5,
+                        title: 'Amazing sound quality',
+                        text: 'These headphones exceeded my expectations. The noise cancellation is incredible and the sound is crystal clear.',
+                        author: 'Michael S.',
+                        date: 'October 15, 2023'
+                    },
+                    {
+                        rating: 4,
+                        title: 'Great but could be more comfortable',
+                        text: 'Sound is fantastic, but after 4-5 hours my ears start to feel a bit warm. Maybe the ear cushions could be more breathable.',
+                        author: 'Sarah J.',
+                        date: 'September 28, 2023'
+                    }
+                ],
+                shippingInfo: [
+                    {
+                        title: 'Shipping Information',
+                        text: 'We offer free standard shipping on all orders. Orders are typically processed within 1-2 business days and delivered within 3-5 business days. Expedited shipping options are available at checkout.'
+                    },
+                    {
+                        title: 'Returns Policy',
+                        text: 'We offer a 30-day return policy. Items must be in original condition with all packaging and accessories included. To initiate a return, please contact our customer service team.'
+                    },
+                    {
+                        title: 'Warranty',
+                        text: 'This product comes with a 2-year manufacturer\'s warranty covering defects in materials and workmanship. The warranty does not cover damage caused by misuse or accidental damage.'
+                    }
+                ],
+                relatedProducts: [
+                    {
+                        id: '2',
+                        name: 'True Wireless Earbuds with Charging Case',
+                        price: 89.99,
+                        originalPrice: 119.99,
+                        image: 'https://images.unsplash.com/photo-1593784991095-a205069470b6?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80'
+                    },
+                    {
+                        id: '3',
+                        name: 'Portable Bluetooth Speaker - Waterproof',
+                        price: 59.99,
+                        originalPrice: 79.99,
+                        image: 'https://images.unsplash.com/photo-1545127398-5aae47194b22?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80'
+                    }
+                ]
+            };
+        }
+        
+        function getEarbudsData() {
+            return {
+                id: '2',
+                name: 'True Wireless Earbuds',
+                description: 'Premium true wireless earbuds with active noise cancellation and 24-hour battery life. Perfect for workouts and daily commutes.',
+                price: 89.99,
+                originalPrice: 119.99,
+                stock: 10,
+                rating: 4.2,
+                reviewCount: 87,
+                positiveReviews: 75,
+                images: [
+                    'https://images.unsplash.com/photo-1593784991095-a205069470b6?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80',
+                    'https://images.unsplash.com/photo-1572569511254-d8f925fe2cbb?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80'
+                ],
+                variants: [
+                    {
+                        name: 'Color',
+                        values: ['Black', 'White']
+                    }
+                ],
+                features: [
+                    'Active Noise Cancellation',
+                    '24-hour total battery life with case',
+                    'Bluetooth 5.0',
+                    'IPX4 water resistance',
+                    'Touch controls'
+                ],
+                descriptionContent: [
+                    {
+                        title: 'Premium Sound Quality',
+                        text: 'Experience crystal clear audio with deep bass and balanced mids and highs. Perfect for music lovers and podcast enthusiasts.'
+                    },
+                    {
+                        title: 'Comfortable Fit',
+                        text: 'Ergonomic design with multiple ear tip sizes ensures a secure and comfortable fit for all-day wear.'
+                    }
+                ],
+                specifications: {
+                    general: {
+                        Model: 'TW-100',
+                        Color: 'Black, White',
+                        Weight: '5g per earbud',
+                        Warranty: '1 year'
+                    },
+                    technical: {
+                        'Battery Life': '6 hours (earbuds), 18 hours (with case)',
+                        'Charging Time': '1.5 hours',
+                        'Bluetooth Version': '5.0',
+                        'Wireless Range': '30ft (10m)',
+                        'Water Resistance': 'IPX4'
+                    }
+                },
+                reviews: [
+                    {
+                        rating: 5,
+                        title: 'Great sound and battery life',
+                        text: 'I\'ve been using these for a month and the sound quality is amazing. Battery lasts through my whole workday.',
+                        author: 'Alex T.',
+                        date: 'November 5, 2023'
+                    },
+                    {
+                        rating: 4,
+                        title: 'Good but could be better',
+                        text: 'Sound is excellent but the fit could be more secure during workouts.',
+                        author: 'Jamie L.',
+                        date: 'October 22, 2023'
+                    }
+                ],
+                shippingInfo: [
+                    {
+                        title: 'Shipping Information',
+                        text: 'Free standard shipping on all orders. Delivery within 3-5 business days.'
+                    }
+                ],
+                relatedProducts: [
+                    {
+                        id: '1',
+                        name: 'Premium Wireless Headphones',
+                        price: 179.99,
+                        originalPrice: 224.99,
+                        image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80'
+                    },
+                    {
+                        id: '3',
+                        name: 'Portable Bluetooth Speaker - Waterproof',
+                        price: 59.99,
+                        originalPrice: 79.99,
+                        image: 'https://images.unsplash.com/photo-1545127398-5aae47194b22?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80'
+                    }
+                ]
+            };
+        }
+        
+        function getSpeakerData() {
+            return {
+                id: '3',
+                name: 'Portable Bluetooth Speaker',
+                description: 'Waterproof Bluetooth speaker with 20-hour battery life and powerful sound. Perfect for outdoor adventures and parties.',
+                price: 59.99,
+                originalPrice: 79.99,
+                stock: 15,
+                rating: 4.7,
+                reviewCount: 203,
+                positiveReviews: 195,
+                images: [
+                    'https://images.unsplash.com/photo-1545127398-5aae47194b22?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80',
+                    'https://images.unsplash.com/photo-1572569511254-d8f925fe2cbb?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80'
+                ],
+                variants: [
+                    {
+                        name: 'Color',
+                        values: ['Black', 'Blue', 'Red']
+                    }
+                ],
+                features: [
+                    'IP67 waterproof and dustproof',
+                    '20-hour battery life',
+                    'Bluetooth 5.0',
+                    'Built-in microphone for calls',
+                    'Party pairing for stereo sound'
+                ],
+                descriptionContent: [
+                    {
+                        title: 'Powerful Sound',
+                        text: 'Delivers surprisingly powerful sound with deep bass for its compact size. Perfect for outdoor gatherings.'
+                    },
+                    {
+                        title: 'Rugged Design',
+                        text: 'Built to withstand the elements with waterproof and dustproof construction.'
+                    }
+                ],
+                specifications: {
+                    general: {
+                        Model: 'BS-200',
+                        Color: 'Black, Blue, Red',
+                        Weight: '1.2 lbs',
+                        Warranty: '1 year'
+                    },
+                    technical: {
+                        'Battery Life': '20 hours',
+                        'Charging Time': '4 hours',
+                        'Bluetooth Version': '5.0',
+                        'Wireless Range': '33ft (10m)',
+                        'Water Resistance': 'IP67'
+                    }
+                },
+                reviews: [
+                    {
+                        rating: 5,
+                        title: 'Amazing sound for the size',
+                        text: 'I take this speaker everywhere - beach, pool, camping. The sound is incredible and it\'s survived drops and water splashes.',
+                        author: 'Taylor M.',
+                        date: 'November 12, 2023'
+                    },
+                    {
+                        rating: 5,
+                        title: 'Best speaker I\'ve owned',
+                        text: 'Battery lasts forever and the sound quality is amazing. Highly recommend!',
+                        author: 'Jordan K.',
+                        date: 'October 30, 2023'
+                    }
+                ],
+                shippingInfo: [
+                    {
+                        title: 'Shipping Information',
+                        text: 'Free standard shipping on all orders. Delivery within 3-5 business days.'
+                    }
+                ],
+                relatedProducts: [
+                    {
+                        id: '1',
+                        name: 'Premium Wireless Headphones',
+                        price: 179.99,
+                        originalPrice: 224.99,
+                        image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80'
+                    },
+                    {
+                        id: '2',
+                        name: 'True Wireless Earbuds with Charging Case',
+                        price: 89.99,
+                        originalPrice: 119.99,
+                        image: 'https://images.unsplash.com/photo-1593784991095-a205069470b6?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80'
+                    }
+                ]
+            };
+        }
+    </script>
+</body>
+</html>

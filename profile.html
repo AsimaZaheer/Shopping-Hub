@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account - ShopHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <!-- Navbar -->
+    <nav class="bg-white shadow px-6 py-4 flex justify-between items-center">
+        <a href="index.html" class="text-xl font-bold text-blue-600">
+            <i class="fas fa-shopping-bag mr-2"></i>ShopHub
+        </a>
+        <a href="index.html" class="text-gray-600 hover:text-blue-600">Home</a>
+    </nav>
+
+    <div class="max-w-7xl mx-auto mt-8 grid grid-cols-1 md:grid-cols-4 gap-6">
+        
+        <!-- Sidebar -->
+        <aside class="bg-white rounded-lg shadow p-4 space-y-4">
+            <h3 class="text-lg font-semibold">My Account</h3>
+            <nav class="space-y-2">
+                <a href="#" class="flex items-center p-2 bg-blue-50 text-blue-600 rounded">
+                    <i class="fas fa-user mr-2"></i> My details
+                </a>
+                <a href="#" class="flex items-center p-2 text-gray-700 hover:bg-gray-100 rounded">
+                    <i class="fas fa-map-marker-alt mr-2"></i> My address book
+                </a>
+                <a href="orders.html" class="flex items-center p-2 text-gray-700 hover:bg-gray-100 rounded">
+                    <i class="fas fa-box mr-2"></i> My orders
+                </a>
+                <a href="#" class="flex items-center p-2 text-gray-700 hover:bg-gray-100 rounded">
+                    <i class="fas fa-envelope mr-2"></i> My newsletters
+                </a>
+                <a href="#" class="flex items-center p-2 text-gray-700 hover:bg-gray-100 rounded">
+                    <i class="fas fa-cog mr-2"></i> Account settings
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="md:col-span-3 bg-white rounded-lg shadow p-6">
+            <h2 class="text-2xl font-bold mb-6">My details</h2>
+
+            <form id="profileForm" class="space-y-6">
+                <!-- Personal Info -->
+                <section>
+                    <h3 class="text-lg font-semibold mb-2">Personal Information</h3>
+                    <p class="text-sm text-gray-500 mb-4">
+                        Manage your personal information and keep it up to date.
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">First Name</label>
+                            <input type="text" id="firstName" class="w-full border rounded px-3 py-2">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Last Name</label>
+                            <input type="text" id="lastName" class="w-full border rounded px-3 py-2">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Birth Date</label>
+                            <input type="date" id="birthDate" class="w-full border rounded px-3 py-2">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Phone Number</label>
+                            <input type="text" id="phone" class="w-full border rounded px-3 py-2">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Email -->
+                <section>
+                    <h3 class="text-lg font-semibold mb-2">E-mail address</h3>
+                    <p class="text-sm text-gray-500 mb-4">
+                        This is your registered email and cannot be changed.
+                    </p>
+                    <input type="email" id="email" class="w-full border rounded px-3 py-2 bg-gray-100" readonly>
+                </section>
+
+                <!-- Address -->
+                <section>
+                    <h3 class="text-lg font-semibold mb-2">Address</h3>
+                    <textarea id="address" rows="3" class="w-full border rounded px-3 py-2"></textarea>
+                </section>
+
+                <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">
+                    Save
+                </button>
+            </form>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const user = JSON.parse(localStorage.getItem("user"));
+
+            if (!user) {
+                alert("Please log in to view your profile.");
+                window.location.href = "login.html";
+                return;
+            }
+
+            // Pre-fill
+            document.getElementById("firstName").value = user.firstName || "";
+            document.getElementById("lastName").value = user.lastName || "";
+            document.getElementById("birthDate").value = user.birthDate || "";
+            document.getElementById("phone").value = user.phone || "";
+            document.getElementById("email").value = user.email || "";
+            document.getElementById("address").value = user.address || "";
+
+            // Save handler
+            document.getElementById("profileForm").addEventListener("submit", function (e) {
+                e.preventDefault();
+                user.firstName = document.getElementById("firstName").value.trim();
+                user.lastName = document.getElementById("lastName").value.trim();
+                user.birthDate = document.getElementById("birthDate").value;
+                user.phone = document.getElementById("phone").value.trim();
+                user.address = document.getElementById("address").value.trim();
+
+                localStorage.setItem("user", JSON.stringify(user));
+                alert("✅ Profile updated successfully!");
+            });
+        });
+    </script>
+</body>
+</html>

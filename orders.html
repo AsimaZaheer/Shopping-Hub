@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - ShopHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <!-- Navbar -->
+    <nav class="bg-white shadow px-6 py-4 flex justify-between items-center">
+        <a href="index.html" class="text-xl font-bold text-blue-600">
+            <i class="fas fa-shopping-bag mr-2"></i>ShopHub
+        </a>
+        <a href="index.html" class="text-gray-600 hover:text-blue-600">Home</a>
+    </nav>
+
+    <div class="max-w-7xl mx-auto mt-8 grid grid-cols-1 md:grid-cols-4 gap-6">
+        
+        <!-- Sidebar -->
+        <aside class="bg-white rounded-lg shadow p-4 space-y-4">
+            <h3 class="text-lg font-semibold">My Account</h3>
+            <nav class="space-y-2">
+                <a href="profile.html" class="flex items-center p-2 text-gray-700 hover:bg-gray-100 rounded">
+                    <i class="fas fa-user mr-2"></i> My details
+                </a>
+                <a href="#" class="flex items-center p-2 text-gray-700 hover:bg-gray-100 rounded">
+                    <i class="fas fa-map-marker-alt mr-2"></i> My address book
+                </a>
+                <a href="orders.html" class="flex items-center p-2 bg-blue-50 text-blue-600 rounded">
+                    <i class="fas fa-box mr-2"></i> My orders
+                </a>
+                <a href="#" class="flex items-center p-2 text-gray-700 hover:bg-gray-100 rounded">
+                    <i class="fas fa-envelope mr-2"></i> My newsletters
+                </a>
+                <a href="#" class="flex items-center p-2 text-gray-700 hover:bg-gray-100 rounded">
+                    <i class="fas fa-cog mr-2"></i> Account settings
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Orders Content -->
+        <main class="md:col-span-3 bg-white rounded-lg shadow p-6">
+            <h2 class="text-2xl font-bold mb-6">My Orders</h2>
+            
+            <div id="ordersContainer"></div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const user = JSON.parse(localStorage.getItem("user"));
+            if (!user) {
+                alert("Please log in to view your orders.");
+                window.location.href = "login.html";
+                return;
+            }
+
+            // Fetch orders from localStorage (for current user only)
+            let orders = JSON.parse(localStorage.getItem("orders")) || [];
+            orders = orders.filter(order => order.userEmail === user.email);
+
+            const container = document.getElementById("ordersContainer");
+
+            if (orders.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 text-gray-500">
+                        <i class="fas fa-box-open text-4xl mb-3"></i>
+                        <p>No orders found. Start shopping now!</p>
+                        <a href="index.html" class="mt-4 inline-block bg-blue-600 text-white px-5 py-2 rounded hover:bg-blue-700">Shop Now</a>
+                    </div>
+                `;
+                return;
+            }
+
+            // Build table
+            let tableHTML = `
+                <div class="overflow-x-auto">
+                    <table class="min-w-full border">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-2 text-left text-sm font-semibold border">Order ID</th>
+                                <th class="px-4 py-2 text-left text-sm font-semibold border">Date</th>
+                                <th class="px-4 py-2 text-left text-sm font-semibold border">Status</th>
+                                <th class="px-4 py-2 text-left text-sm font-semibold border">Total</th>
+                                <th class="px-4 py-2 text-left text-sm font-semibold border">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            orders.forEach(order => {
+                tableHTML += `
+                    <tr class="border-b">
+                        <td class="px-4 py-2 border">${order.id}</td>
+                        <td class="px-4 py-2 border">${order.date}</td>
+                        <td class="px-4 py-2 border">
+                            <span class="px-2 py-1 text-xs rounded ${order.status === 'Delivered' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}">
+                                ${order.status}
+                            </span>
+                        </td>
+                        <td class="px-4 py-2 border">$${order.total.toFixed(2)}</td>
+                        <td class="px-4 py-2 border">
+                            <button onclick='viewOrder(${JSON.stringify(order)})' class="text-blue-600 hover:underline">View</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tableHTML += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            container.innerHTML = tableHTML;
+        });
+
+        // View order details
+        function viewOrder(order) {
+            let itemsHTML = order.items.map(item => 
+                `${item.title} (x${item.quantity}) - $${item.price}`
+            ).join("\n");
+
+            alert(`Order ID: ${order.id}\nDate: ${order.date}\nStatus: ${order.status}\nTotal: $${order.total.toFixed(2)}\n\nItems:\n${itemsHTML}`);
+        }
+    </script>
+</body>
+</html>
